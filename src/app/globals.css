@@ -24,3 +24,18 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.auth-clerk-wrap {
+  width: 100%;
+  max-width: 24rem;
+  margin-inline: auto;
+}
+
+.auth-clerk-wrap .cl-rootBox,
+.auth-clerk-wrap .cl-cardBox,
+.auth-clerk-wrap .cl-card {
+  width: 100% !important;
+  max-width: 24rem !important;
+  margin-inline: auto !important;
+  box-sizing: border-box;
+}
