@@ -3,6 +3,9 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { WorkoutLog } from "@/models/WorkoutLog";
 
+type LeanExercise = { name: string; sets: { reps: number; weight: number }[] };
+type LeanLog = { _id: { toString(): string }; date: Date; exercises: LeanExercise[]; note?: string };
+
 export async function GET(request: Request) {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -16,10 +19,10 @@ export async function GET(request: Request) {
     // Return full session data for this exercise (newest first)
     const logs = await WorkoutLog.find({ clerkId: userId, "exercises.name": exercise })
       .sort({ date: -1 })
-      .lean();
+      .lean<LeanLog[]>();
 
     const sessions = logs.map((log) => {
-      const ex = log.exercises.find((e) => e.name === exercise);
+      const ex = log.exercises.find((e: LeanExercise) => e.name === exercise);
       return {
         date: log.date.toISOString(),
         sets: ex?.sets ?? [],
@@ -41,7 +44,7 @@ export async function GET(request: Request) {
   const logs = await WorkoutLog.find({ clerkId: userId })
     .sort({ date: -1 })
     .limit(20)
-    .lean();
+    .lean<LeanLog[]>();
 
   const serialized = logs.map((l) => ({
     _id: l._id.toString(),
